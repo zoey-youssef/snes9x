@@ -35,4 +35,17 @@ extern uint16	GthSpriteOrder;
 // The current register row, packed into a static buffer.
 uint16 * GthPackRegisters (void);
 
+// The line log (gth_line_log.h): what each line of the frame was drawn with. Snes9x queues lines
+// and draws them in batches: RenderLine latches a line's scroll and Mode 7 values, and
+// S9xUpdateScreen draws the queue with everything else as it is then, which is before most
+// writes that would change the picture (FLUSH_REDRAW) but not all. So a line's row and counts
+// are taken in those two places. Lines are numbered by V_Counter: row 0 is line 1.
+void GthLogReset (void);						// before a frame, and after a savestate load
+void GthLogLatch (int row);						// RenderLine: the line's scroll, Mode 7
+void GthLogDrawn (int first, int last);			// S9xUpdateScreen drew these rows
+void GthLogVRAM (uint32 address);				// these bytes changed: after the change,
+void GthLogCGRAM (uint8 index);					// and after FLUSH_REDRAW
+void GthLogOAM (int address);
+void * GthLogData (size_t *size);
+
 #endif

@@ -6,7 +6,6 @@
 
 #include "snes9x.h"
 #include "ppu.h"
-#include "gth_video.h"
 #include "tile.h"
 #include "controls.h"
 #include "crosshairs.h"
@@ -299,6 +298,8 @@ void RenderLine (uint8 C)
 			LineData[C].BG[3].HOffset = PPU.BG[3].HOffset;
 		}
 
+		GthLogLatch(C);
+
 		IPPU.CurrentLine = C + 1;
 	}
 	else
@@ -512,6 +513,8 @@ void S9xUpdateScreen (void)
 			for (int x = 0; x < IPPU.RenderedScreenWidth; x++)
 				GFX.S[x] = black;
 	}
+
+	GthLogDrawn(GFX.StartY, GFX.EndY);
 
 	IPPU.PreviousLine = IPPU.CurrentLine;
 }

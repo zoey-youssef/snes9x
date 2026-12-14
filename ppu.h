@@ -220,6 +220,7 @@ void S9xDoAutoJoypad (void);
 
 #include "gfx.h"
 #include "memmap.h"
+#include "gth_video.h"
 
 typedef struct
 {
@@ -265,6 +266,15 @@ static inline void S9xUpdateVRAMReadBuffer()
 		PPU.VRAMReadBuffer = READ_WORD(Memory.VRAM + ((PPU.VMA.Address << 1) & 0xffff));
 }
 
+static inline void S9xSetVRAM (uint32 address, uint8 Byte)
+{
+	if (Memory.VRAM[address] != Byte)
+	{
+		Memory.VRAM[address] = Byte;
+		GthLogVRAM(address);
+	}
+}
+
 static inline void REGISTER_2104 (uint8 Byte)
 {
 	if (!(PPU.OAMFlip & 1))
@@ -280,6 +290,7 @@ static inline void REGISTER_2104 (uint8 Byte)
 		{
 			FLUSH_REDRAW();
 			PPU.OAMData[addr] = Byte;
+			GthLogOAM(addr);
 			IPPU.OBJChanged = TRUE;
 
 			// X position high bit, and sprite size (x4)
@@ -308,6 +319,7 @@ static inline void REGISTER_2104 (uint8 Byte)
 			FLUSH_REDRAW();
 			PPU.OAMData[addr] = lowbyte;
 			PPU.OAMData[addr + 1] = highbyte;
+			GthLogOAM(addr);
 			IPPU.OBJChanged = TRUE;
 			if (addr & 2)
 			{
@@ -379,10 +391,10 @@ static inline void REGISTER_2118 (uint8 Byte)
 	{
 		uint32 rem = PPU.VMA.Address & PPU.VMA.Mask1;
 		address = (((PPU.VMA.Address & ~PPU.VMA.Mask1) + (rem >> PPU.VMA.Shift) + ((rem & (PPU.VMA.FullGraphicCount - 1)) << 3)) << 1) & 0xffff;
-		Memory.VRAM[address] = Byte;
+		S9xSetVRAM(address, Byte);
 	}
 	else
-		Memory.VRAM[address = (PPU.VMA.Address << 1) & 0xffff] = Byte;
+		S9xSetVRAM(address = (PPU.VMA.Address << 1) & 0xffff, Byte);
 
 	IPPU.TileCached[TILE_2BIT][address >> 4] = FALSE;
 	IPPU.TileCached[TILE_4BIT][address >> 5] = FALSE;
@@ -413,7 +425,7 @@ static inline void REGISTER_2118_tile (uint8 Byte)
 	uint32 rem = PPU.VMA.Address & PPU.VMA.Mask1;
 	uint32 address = (((PPU.VMA.Address & ~PPU.VMA.Mask1) + (rem >> PPU.VMA.Shift) + ((rem & (PPU.VMA.FullGraphicCount - 1)) << 3)) << 1) & 0xffff;
 
-	Memory.VRAM[address] = Byte;
+	S9xSetVRAM(address, Byte);
 
 	IPPU.TileCached[TILE_2BIT][address >> 4] = FALSE;
 	IPPU.TileCached[TILE_4BIT][address >> 5] = FALSE;
@@ -437,7 +449,7 @@ static inline void REGISTER_2118_linear (uint8 Byte)
 
 	uint32	address;
 
-	Memory.VRAM[address = (PPU.VMA.Address << 1) & 0xffff] = Byte;
+	S9xSetVRAM(address = (PPU.VMA.Address << 1) & 0xffff, Byte);
 
 	IPPU.TileCached[TILE_2BIT][address >> 4] = FALSE;
 	IPPU.TileCached[TILE_4BIT][address >> 5] = FALSE;
@@ -486,10 +498,10 @@ static inline void REGISTER_2119 (uint8 Byte)
 	{
 		uint32 rem = PPU.VMA.Address & PPU.VMA.Mask1;
 		address = ((((PPU.VMA.Address & ~PPU.VMA.Mask1) + (rem >> PPU.VMA.Shift) + ((rem & (PPU.VMA.FullGraphicCount - 1)) << 3)) << 1) + 1) & 0xffff;
-		Memory.VRAM[address] = Byte;
+		S9xSetVRAM(address, Byte);
 	}
 	else
-		Memory.VRAM[address = ((PPU.VMA.Address << 1) + 1) & 0xffff] = Byte;
+		S9xSetVRAM(address = ((PPU.VMA.Address << 1) + 1) & 0xffff, Byte);
 
 	IPPU.TileCached[TILE_2BIT][address >> 4] = FALSE;
 	IPPU.TileCached[TILE_4BIT][address >> 5] = FALSE;
@@ -520,7 +532,7 @@ static inline void REGISTER_2119_tile (uint8 Byte)
 	uint32 rem = PPU.VMA.Address & PPU.VMA.Mask1;
 	uint32 address = ((((PPU.VMA.Address & ~PPU.VMA.Mask1) + (rem >> PPU.VMA.Shift) + ((rem & (PPU.VMA.FullGraphicCount - 1)) << 3)) << 1) + 1) & 0xffff;
 
-	Memory.VRAM[address] = Byte;
+	S9xSetVRAM(address, Byte);
 
 	IPPU.TileCached[TILE_2BIT][address >> 4] = FALSE;
 	IPPU.TileCached[TILE_4BIT][address >> 5] = FALSE;
@@ -544,7 +556,7 @@ static inline void REGISTER_2119_linear (uint8 Byte)
 
 	uint32	address;
 
-	Memory.VRAM[address = ((PPU.VMA.Address << 1) + 1) & 0xffff] = Byte;
+	S9xSetVRAM(address = ((PPU.VMA.Address << 1) + 1) & 0xffff, Byte);
 
 	IPPU.TileCached[TILE_2BIT][address >> 4] = FALSE;
 	IPPU.TileCached[TILE_4BIT][address >> 5] = FALSE;
@@ -570,6 +582,7 @@ static inline void REGISTER_2122 (uint8 Byte)
 		{
 			FLUSH_REDRAW();
 			PPU.CGDATA[PPU.CGADD] = (Byte & 0x7f) << 8 | PPU.CGSavedByte;
+			GthLogCGRAM(PPU.CGADD);
 			IPPU.ColorsChanged = TRUE;
 			IPPU.Red[PPU.CGADD] = IPPU.XB[PPU.CGSavedByte & 0x1f];
 			IPPU.Blue[PPU.CGADD] = IPPU.XB[(Byte >> 2) & 0x1f];

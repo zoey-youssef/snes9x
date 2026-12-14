@@ -8,6 +8,7 @@
 #include "apu/bapu/snes/snes.hpp"
 #include "gfx.h"
 #include "gth_video.h"
+#include "gth_line_log.h"
 #include "snapshot.h"
 #include "controls.h"
 #include "cheats.h"
@@ -1848,6 +1849,7 @@ void retro_run()
 
     poll_cb();
     report_buttons();
+    GthLogReset();
     S9xMainLoop();
 }
 
@@ -1899,6 +1901,12 @@ void* retro_get_memory_data(unsigned type)
         case GTH_MEMORY_SNES_REGISTERS:
             data = rom_loaded ? GthPackRegisters() : NULL;
             break;
+        case GTH_MEMORY_LINE_LOG:
+        {
+            size_t size;
+            data = rom_loaded ? GthLogData(&size) : NULL;
+            break;
+        }
         //case RETRO_MEMORY_ROM:
         //	data = Memory.ROM;
         //	break;
@@ -1942,6 +1950,11 @@ size_t retro_get_memory_size(unsigned type)
         case GTH_MEMORY_SNES_REGISTERS:
             size = rom_loaded ? GTH_SNES_FIELDS * sizeof(uint16) : 0;
             break;
+        case GTH_MEMORY_LINE_LOG:
+            size = 0;
+            if (rom_loaded)
+                GthLogData(&size);
+            break;
         //case RETRO_MEMORY_ROM:
         //	size = Memory.CalculatedSize;
         //	break;
@@ -1982,6 +1995,7 @@ bool retro_unserialize(const void* data, size_t size)
     {
         Settings.FastSavestates = 0 != (result & 4);
     }
+    GthLogReset();
     if (S9xUnfreezeGameMem((const uint8_t*)data,size) != SUCCESS)
         return false;
 
