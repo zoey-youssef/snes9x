@@ -1040,8 +1040,14 @@ static bool valid_normal_bank (uint8 bankbyte)
     return (false);
 }
 
-static int is_bsx (uint8 *p)
+static int is_bsx (const uint8 *data, size_t size, size_t header)
 {
+    // A ROM can be smaller than 0xffc0, where a HiROM's header is.
+    if (size < header + 0x40)
+        return (0);
+
+    const uint8	*p = data + header;
+
     if ((p[26] == 0x33 || p[26] == 0xFF) && (!p[21] || (p[21] & 131) == 128) && valid_normal_bank(p[24]))
     {
         unsigned char	m = p[22];
@@ -1122,7 +1128,7 @@ bool retro_load_game(const struct retro_game_info *game)
         }
 
         else
-        if ((is_bsx((uint8 *) game->data + 0x7fc0)==1) | (is_bsx((uint8 *) game->data + 0xffc0)==1)) {
+        if (is_bsx((const uint8 *) game->data, game->size, 0x7fc0) == 1 || is_bsx((const uint8 *) game->data, game->size, 0xffc0) == 1) {
             if ((rom_loaded = LoadBIOS(biosrom,"BS-X.bin",0x100000)))
             rom_loaded = Memory.LoadMultiCartMem(biosrom, 0x100000, (const uint8_t*)game->data, game->size, 0, 0);
         }
