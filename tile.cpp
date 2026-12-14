@@ -116,10 +116,7 @@ namespace {
 		uint32			non_zero = 0;
 		uint8			line;
 
-		if (Tile == 0x3ff)
-			tp2 = tp1 - (0x3ff << 4);
-		else
-			tp2 = tp1 + (1 << 4);
+		tp2 = &Memory.VRAM[(TileAddr + (Tile == 0x3ff ? -(0x3ff << 4) : 1 << 4)) & 0xffff];
 
 		for (line = 8; line != 0; line--, tp1 += 2, tp2 += 2)
 		{
@@ -144,10 +141,7 @@ namespace {
 		uint32			non_zero = 0;
 		uint8			line;
 
-		if (Tile == 0x3ff)
-			tp2 = tp1 - (0x3ff << 5);
-		else
-			tp2 = tp1 + (1 << 5);
+		tp2 = &Memory.VRAM[(TileAddr + (Tile == 0x3ff ? -(0x3ff << 5) : 1 << 5)) & 0xffff];
 
 		for (line = 8; line != 0; line--, tp1 += 2, tp2 += 2)
 		{
@@ -182,10 +176,7 @@ namespace {
 		uint32			non_zero = 0;
 		uint8			line;
 
-		if (Tile == 0x3ff)
-			tp2 = tp1 - (0x3ff << 4);
-		else
-			tp2 = tp1 + (1 << 4);
+		tp2 = &Memory.VRAM[(TileAddr + (Tile == 0x3ff ? -(0x3ff << 4) : 1 << 4)) & 0xffff];
 
 		for (line = 8; line != 0; line--, tp1 += 2, tp2 += 2)
 		{
@@ -210,10 +201,7 @@ namespace {
 		uint32			non_zero = 0;
 		uint8			line;
 
-		if (Tile == 0x3ff)
-			tp2 = tp1 - (0x3ff << 5);
-		else
-			tp2 = tp1 + (1 << 5);
+		tp2 = &Memory.VRAM[(TileAddr + (Tile == 0x3ff ? -(0x3ff << 5) : 1 << 5)) & 0xffff];
 
 		for (line = 8; line != 0; line--, tp1 += 2, tp2 += 2)
 		{
