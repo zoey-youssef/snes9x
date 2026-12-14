@@ -99,20 +99,20 @@ namespace TileImpl {
 			if (Tile & H_FLIP)
 			{
 				pCache = &BG.BufferFlip[TileNumber << 6];
-				if (!BG.BufferedFlip[TileNumber])
-					BG.BufferedFlip[TileNumber] = BG.ConvertTileFlip(pCache, TileAddr, Tile & 0x3ff);
+				if (Stale(BG.BufferedFlip[TileNumber]))
+					BG.BufferedFlip[TileNumber] = BG.ConvertTileFlip(pCache, TileAddr, Tile & 0x3ff) | Wrapped();
 			}
 			else
 			{
 				pCache = &BG.Buffer[TileNumber << 6];
-				if (!BG.Buffered[TileNumber])
-					BG.Buffered[TileNumber] = BG.ConvertTile(pCache, TileAddr, Tile & 0x3ff);
+				if (Stale(BG.Buffered[TileNumber]))
+					BG.Buffered[TileNumber] = BG.ConvertTile(pCache, TileAddr, Tile & 0x3ff) | Wrapped();
 			}
 		}
 
 		alwaysinline bool IsBlankTile() const
 		{
-			return ((Tile & H_FLIP) ? BG.BufferedFlip[TileNumber] : BG.Buffered[TileNumber]) == BLANK_TILE;
+			return ((Tile & H_FLIP) ? BG.BufferedFlip[TileNumber] : BG.Buffered[TileNumber]) & BLANK_TILE;
 		}
 
 		alwaysinline void SelectPalette() const
@@ -132,6 +132,19 @@ namespace TileImpl {
 		}
 
 	private:
+		// A hires tile is cached by its address together with the next tile's pixels. Tile 0x3ff
+		// goes with tile 0 instead, so what is cached at its address may be another tile number's
+		// pair, and a write to tile 0 doesn't drop it: it is converted every time.
+		alwaysinline uint8 Wrapped() const
+		{
+			return (BG.TilePairs && (Tile & 0x3ff) == 0x3ff) ? WRAPPED_PAIR : 0;
+		}
+
+		alwaysinline bool Stale(uint8 State) const
+		{
+			return !State || (State & WRAPPED_PAIR) || Wrapped();
+		}
+
 		uint8  *pCache;
 		uint32 Tile;
 		uint32 TileNumber;

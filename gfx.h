@@ -94,6 +94,7 @@ struct SBG
 	uint8	*Buffered;
 	uint8	*BufferedFlip;
 	bool8	DirectColourMode;
+	bool8	TilePairs;	// hires: a tile is drawn with the one after it
 };
 
 struct SLineData
@@ -127,6 +128,7 @@ extern struct SGFX	GFX;
 #define H_FLIP		0x4000
 #define V_FLIP		0x8000
 #define BLANK_TILE	2
+#define WRAPPED_PAIR	4	// with the two above: a pair that the cache can't keep (CachedTile)
 
 struct COLOR_ADD
 {
