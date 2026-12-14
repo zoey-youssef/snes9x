@@ -7,6 +7,7 @@
 #include "apu/apu.h"
 #include "apu/bapu/snes/snes.hpp"
 #include "gfx.h"
+#include "gth_video.h"
 #include "snapshot.h"
 #include "controls.h"
 #include "cheats.h"
@@ -1889,6 +1890,15 @@ void* retro_get_memory_data(unsigned type)
         case RETRO_MEMORY_VIDEO_RAM:
         data = Memory.VRAM;
         break;
+        case GTH_MEMORY_SNES_CGRAM:
+            data = rom_loaded ? PPU.CGDATA : NULL;
+            break;
+        case GTH_MEMORY_SNES_OAM:
+            data = rom_loaded ? PPU.OAMData : NULL;
+            break;
+        case GTH_MEMORY_SNES_REGISTERS:
+            data = rom_loaded ? GthPackRegisters() : NULL;
+            break;
         //case RETRO_MEMORY_ROM:
         //	data = Memory.ROM;
         //	break;
@@ -1922,6 +1932,15 @@ size_t retro_get_memory_size(unsigned type)
             break;
         case RETRO_MEMORY_VIDEO_RAM:
             size = 64 * 1024;
+            break;
+        case GTH_MEMORY_SNES_CGRAM:
+            size = rom_loaded ? sizeof(PPU.CGDATA) : 0;
+            break;
+        case GTH_MEMORY_SNES_OAM:
+            size = rom_loaded ? sizeof(PPU.OAMData) : 0;
+            break;
+        case GTH_MEMORY_SNES_REGISTERS:
+            size = rom_loaded ? GTH_SNES_FIELDS * sizeof(uint16) : 0;
             break;
         //case RETRO_MEMORY_ROM:
         //	size = Memory.CalculatedSize;

@@ -6,6 +6,7 @@
 
 #include "snes9x.h"
 #include "ppu.h"
+#include "gth_video.h"
 #include "tile.h"
 #include "controls.h"
 #include "crosshairs.h"
@@ -590,6 +591,7 @@ static void SetupOBJ (void)
 
 		uint8	FirstSprite = PPU.FirstSprite;
 		S = FirstSprite;
+		GthSpriteOrder = FirstSprite;
 
 		do
 		{
@@ -652,6 +654,8 @@ static void SetupOBJ (void)
 	}
 	else // evil FirstSprite+Y case
 	{
+		GthSpriteOrder = PPU.FirstSprite | 0x8000;
+
 		// First, find out which sprites are on which lines
 		uint8 OBJOnLine[SNES_HEIGHT_EXTENDED][128];
 		// memset(OBJOnLine, 0, sizeof(OBJOnLine));
