@@ -591,7 +591,7 @@ namespace TileImpl {
 
 				if (PPU.Mode7HFlip)
 				{
-					startx = Right - 1;
+					startx = 255 - Left; // mirrors the line, not each run of columns
 					aa = -l->MatrixA;
 					cc = -l->MatrixC;
 				}
@@ -721,7 +721,7 @@ namespace TileImpl {
 
 				if (PPU.Mode7HFlip)
 				{
-					startx = MRight - 1;
+					startx = 255 - MLeft; // mirrors the line, not each run or its rounding up
 					aa = -l->MatrixA;
 					cc = -l->MatrixC;
 				}
